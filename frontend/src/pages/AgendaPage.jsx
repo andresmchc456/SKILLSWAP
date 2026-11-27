@@ -1,0 +1,182 @@
+import { useEffect, useState, useCallback } from 'react';
+import { CalendarPlus, Video, Clock, CheckCircle } from 'lucide-react';
+import axiosClient from '../api/axiosClient';
+import Modal from '../components/Modal';
+
+const SESSION_BADGE = {
+  SCHEDULED: 'badge-primary',
+  COMPLETED: 'badge-success',
+  CANCELLED: 'badge-danger',
+};
+
+export default function AgendaPage() {
+  const [sessions, setSessions] = useState([]);
+  const [acceptedSwaps, setAcceptedSwaps] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [form, setForm] = useState({
+    swapRequestId: '',
+    scheduledAt: '',
+    durationMinutes: 60,
+    meetingLink: '',
+    notes: '',
+  });
+
+  const loadAgenda = useCallback(async () => {
+    const [sessionsRes, swapsRes] = await Promise.all([
+      axiosClient.get('/sessions'),
+      axiosClient.get('/swaps'),
+    ]);
+    setSessions(sessionsRes.data);
+    const accepted = swapsRes.data.filter((s) => s.status === 'ACCEPTED');
+    setAcceptedSwaps(accepted);
+    if (accepted.length > 0 && !form.swapRequestId) {
+      setForm((prev) => ({ ...prev, swapRequestId: accepted[0].id }));
+    }
+  }, [form.swapRequestId]);
+
+  useEffect(() => {
+    loadAgenda();
+  }, [loadAgenda]);
+
+  const handleCreate = async (e) => {
+    e.preventDefault();
+    await axiosClient.post('/sessions', {
+      ...form,
+      swapRequestId: Number(form.swapRequestId),
+      durationMinutes: Number(form.durationMinutes),
+    });
+    setShowModal(false);
+    setForm({ swapRequestId: acceptedSwaps[0]?.id || '', scheduledAt: '', durationMinutes: 60, meetingLink: '', notes: '' });
+    loadAgenda();
+  };
+
+  const updateStatus = async (id, status) => {
+    await axiosClient.patch(`/sessions/${id}/status`, { status });
+    loadAgenda();
+  };
+
+  return (
+    <div className="container">
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Agenda de Sesiones</h1>
+          <p className="page-subtitle">Organiza tus sesiones 1 a 1 de intercambio.</p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={acceptedSwaps.length === 0}
+          onClick={() => setShowModal(true)}
+          title={acceptedSwaps.length === 0 ? 'Necesitas un intercambio aceptado primero' : ''}
+        >
+          <CalendarPlus size={16} />
+          Agendar sesión
+        </button>
+      </div>
+
+      {sessions.length === 0 ? (
+        <div className="card">No tienes sesiones agendadas por el momento.</div>
+      ) : (
+        <div className="grid grid-2">
+          {sessions.map((s) => (
+            <div key={s.id} className="card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                <span className={`badge ${SESSION_BADGE[s.status]}`}>{s.status}</span>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <Clock size={14} /> {s.durationMinutes} min
+                </span>
+              </div>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 600 }}>{s.skillTitle}</h3>
+              <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', margin: '0.35rem 0' }}>
+                Participantes: <strong>{s.requesterName}</strong> &amp; <strong>{s.providerName}</strong>
+              </p>
+              <p style={{ fontSize: '0.88rem', marginBottom: '0.5rem' }}>
+                Fecha: <strong>{new Date(s.scheduledAt).toLocaleString()}</strong>
+              </p>
+              {s.notes && <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>{s.notes}</p>}
+
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                {s.meetingLink && (
+                  <a href={s.meetingLink} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+                    <Video size={14} /> Unirse
+                  </a>
+                )}
+                {s.status === 'SCHEDULED' && (
+                  <button type="button" className="btn btn-success btn-sm" onClick={() => updateStatus(s.id, 'COMPLETED')}>
+                    <CheckCircle size={14} /> Completar
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Modal isOpen={showModal} title="Agendar nueva sesión" onClose={() => setShowModal(false)}>
+        <form onSubmit={handleCreate}>
+          <div className="form-group">
+            <label className="form-label">Intercambio aceptado</label>
+            <select
+              className="form-control"
+              value={form.swapRequestId}
+              onChange={(e) => setForm({ ...form, swapRequestId: e.target.value })}
+              required
+            >
+              {acceptedSwaps.map((sw) => (
+                <option key={sw.id} value={sw.id}>
+                  {sw.requestedSkillTitle} ({sw.requesterName} ↔ {sw.providerName})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid grid-2">
+            <div className="form-group">
+              <label className="form-label">Fecha y hora</label>
+              <input
+                type="datetime-local"
+                className="form-control"
+                value={form.scheduledAt}
+                onChange={(e) => setForm({ ...form, scheduledAt: e.target.value })}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Duración (min)</label>
+              <input
+                type="number"
+                min={15}
+                step={15}
+                className="form-control"
+                value={form.durationMinutes}
+                onChange={(e) => setForm({ ...form, durationMinutes: e.target.value })}
+                required
+              />
+            </div>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Enlace de videollamada</label>
+            <input
+              type="url"
+              className="form-control"
+              value={form.meetingLink}
+              onChange={(e) => setForm({ ...form, meetingLink: e.target.value })}
+              placeholder="https://meet.jit.si/..."
+            />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Notas</label>
+            <textarea
+              className="form-control"
+              rows={2}
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            />
+          </div>
+          <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
+            Confirmar sesión
+          </button>
+        </form>
+      </Modal>
+    </div>
+  );
+}

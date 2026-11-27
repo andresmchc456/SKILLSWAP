@@ -1,0 +1,21 @@
+# Environment
+.env
+
+# Backend Maven / Java
+backend/target/
+backend/.mvn/
+*.jar
+*.war
+*.log
+
+# Frontend Node / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDEs & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
