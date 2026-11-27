@@ -10,7 +10,7 @@ export default function HabilidadesPage() {
   const [skills, setSkills] = useState([]);
   const [mySkills, setMySkills] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [filters, setFilters] = useState({ search: '', categoryId: '', type: '' });
+  const [filters, setFilters] = useState({ search: '', categoryId: '', type: '', level: '' });
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newSkill, setNewSkill] = useState({
@@ -19,30 +19,36 @@ export default function HabilidadesPage() {
     description: '',
     type: 'OFFER',
     level: 'INTERMEDIATE',
+    availability: '',
   });
 
   const [swapTarget, setSwapTarget] = useState(null);
   const [swapForm, setSwapForm] = useState({ offeredSkillId: '', message: '' });
   const [feedback, setFeedback] = useState('');
 
+  useEffect(() => {
+    axiosClient.get('/categories').then((res) => {
+      setCategories(res.data);
+      if (res.data.length > 0) {
+        setNewSkill((prev) => (prev.categoryId ? prev : { ...prev, categoryId: res.data[0].id }));
+      }
+    });
+  }, []);
+
   const loadData = useCallback(async () => {
     const params = {};
     if (filters.search) params.search = filters.search;
     if (filters.categoryId) params.categoryId = filters.categoryId;
     if (filters.type) params.type = filters.type;
+    if (filters.level) params.level = filters.level;
 
-    const [skillsRes, mineRes, catsRes] = await Promise.all([
+    const [skillsRes, mineRes] = await Promise.all([
       axiosClient.get('/skills', { params }),
       axiosClient.get('/skills/mine'),
-      axiosClient.get('/categories'),
     ]);
     setSkills(skillsRes.data);
     setMySkills(mineRes.data);
-    setCategories(catsRes.data);
-    if (catsRes.data.length > 0 && !newSkill.categoryId) {
-      setNewSkill((prev) => ({ ...prev, categoryId: catsRes.data[0].id }));
-    }
-  }, [filters, newSkill.categoryId]);
+  }, [filters]);
 
   useEffect(() => {
     loadData();
@@ -55,7 +61,7 @@ export default function HabilidadesPage() {
       categoryId: Number(newSkill.categoryId),
     });
     setShowCreateModal(false);
-    setNewSkill({ categoryId: categories[0]?.id || '', title: '', description: '', type: 'OFFER', level: 'INTERMEDIATE' });
+    setNewSkill({ categoryId: categories[0]?.id || '', title: '', description: '', type: 'OFFER', level: 'INTERMEDIATE', availability: '' });
     setFeedback('Habilidad publicada correctamente.');
     loadData();
   };
@@ -94,7 +100,7 @@ export default function HabilidadesPage() {
       {feedback && <div className="alert alert-success">{feedback}</div>}
 
       <div className="card" style={{ marginBottom: '1.5rem' }}>
-        <div className="grid grid-3">
+        <div className="grid grid-4">
           <div style={{ position: 'relative' }}>
             <Search size={16} style={{ position: 'absolute', left: 10, top: 12, color: 'var(--text-muted)' }} />
             <input
@@ -126,6 +132,16 @@ export default function HabilidadesPage() {
             <option value="">Todos los tipos</option>
             <option value="OFFER">Ofrecidas (OFFER)</option>
             <option value="SEEK">Buscadas (SEEK)</option>
+          </select>
+          <select
+            className="form-control"
+            value={filters.level}
+            onChange={(e) => setFilters({ ...filters, level: e.target.value })}
+          >
+            <option value="">Todos los niveles</option>
+            <option value="BEGINNER">Principiante</option>
+            <option value="INTERMEDIATE">Intermedio</option>
+            <option value="ADVANCED">Avanzado</option>
           </select>
         </div>
       </div>
@@ -163,6 +179,7 @@ export default function HabilidadesPage() {
               onChange={(e) => setNewSkill({ ...newSkill, categoryId: e.target.value })}
               required
             >
+              <option value="" disabled>Selecciona una categoría...</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -194,6 +211,22 @@ export default function HabilidadesPage() {
             </div>
           </div>
           <div className="form-group">
+            <label className="form-label">Disponibilidad</label>
+            <select
+              className="form-control"
+              value={newSkill.availability}
+              onChange={(e) => setNewSkill({ ...newSkill, availability: e.target.value })}
+              required
+            >
+              <option value="" disabled>Selecciona tu disponibilidad...</option>
+              <option value="Mañanas (Lun - Vie)">Mañanas (Lun - Vie)</option>
+              <option value="Tardes (Lun - Vie)">Tardes (Lun - Vie)</option>
+              <option value="Noches (Lun - Vie)">Noches (Lun - Vie)</option>
+              <option value="Fines de semana">Fines de semana</option>
+              <option value="Horario flexible">Horario flexible</option>
+            </select>
+          </div>
+          <div className="form-group">
             <label className="form-label">Descripción</label>
             <textarea
               className="form-control"
@@ -203,6 +236,25 @@ export default function HabilidadesPage() {
               onChange={(e) => setNewSkill({ ...newSkill, description: e.target.value })}
             />
           </div>
+
+          {newSkill.title && (
+            <div style={{ padding: '0.75rem', background: 'var(--surface-alt)', borderRadius: 8, marginBottom: '1rem' }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
+                Vista previa
+              </div>
+              <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '0.3rem' }}>
+                <span className={`badge ${newSkill.type === 'OFFER' ? 'badge-success' : 'badge-warning'}`}>
+                  {newSkill.type === 'OFFER' ? 'Ofrece' : 'Busca'}
+                </span>
+                <span className="badge badge-primary">{newSkill.level}</span>
+              </div>
+              <div style={{ fontWeight: 600 }}>{newSkill.title}</div>
+              {newSkill.description && (
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{newSkill.description}</div>
+              )}
+            </div>
+          )}
+
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
             Guardar publicación
           </button>

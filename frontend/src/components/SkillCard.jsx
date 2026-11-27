@@ -20,9 +20,14 @@ export default function SkillCard({ skill, isOwner, onRequestSwap, onDelete }) {
         </div>
 
         <h3 style={{ fontSize: '1.08rem', fontWeight: 600, marginBottom: '0.35rem' }}>{skill.title}</h3>
-        <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
+        <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
           {skill.description}
         </p>
+        {skill.availability && (
+          <p style={{ fontSize: '0.8rem', color: 'var(--primary)', marginBottom: '0.75rem' }}>
+            Disponibilidad: {skill.availability}
+          </p>
+        )}
       </div>
 
       <div>

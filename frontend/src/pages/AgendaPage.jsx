@@ -17,6 +17,7 @@ export default function AgendaPage() {
     swapRequestId: '',
     scheduledAt: '',
     durationMinutes: 60,
+    modality: 'VIRTUAL',
     meetingLink: '',
     notes: '',
   });
@@ -46,7 +47,7 @@ export default function AgendaPage() {
       durationMinutes: Number(form.durationMinutes),
     });
     setShowModal(false);
-    setForm({ swapRequestId: acceptedSwaps[0]?.id || '', scheduledAt: '', durationMinutes: 60, meetingLink: '', notes: '' });
+    setForm({ swapRequestId: acceptedSwaps[0]?.id || '', scheduledAt: '', durationMinutes: 60, modality: 'VIRTUAL', meetingLink: '', notes: '' });
     loadAgenda();
   };
 
@@ -81,7 +82,12 @@ export default function AgendaPage() {
           {sessions.map((s) => (
             <div key={s.id} className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                <span className={`badge ${SESSION_BADGE[s.status]}`}>{s.status}</span>
+                <div style={{ display: 'flex', gap: '0.4rem' }}>
+                  <span className={`badge ${SESSION_BADGE[s.status]}`}>{s.status}</span>
+                  <span className="badge badge-neutral">
+                    {s.modality === 'IN_PERSON' ? 'Presencial' : 'Virtual'}
+                  </span>
+                </div>
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
                   <Clock size={14} /> {s.durationMinutes} min
                 </span>
@@ -154,7 +160,18 @@ export default function AgendaPage() {
             </div>
           </div>
           <div className="form-group">
-            <label className="form-label">Enlace de videollamada</label>
+            <label className="form-label">Modalidad</label>
+            <select
+              className="form-control"
+              value={form.modality}
+              onChange={(e) => setForm({ ...form, modality: e.target.value })}
+            >
+              <option value="VIRTUAL">Virtual</option>
+              <option value="IN_PERSON">Presencial</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Enlace de videollamada o lugar</label>
             <input
               type="url"
               className="form-control"

@@ -9,6 +9,9 @@ export default function PerfilPage() {
     name: user?.name || '',
     location: user?.location || '',
     bio: user?.bio || '',
+    interests: user?.interests || '',
+    availability: user?.availability || '',
+    preferredModality: user?.preferredModality || 'VIRTUAL',
     avatarUrl: user?.avatarUrl || '',
   });
   const [message, setMessage] = useState('');
@@ -105,6 +108,45 @@ export default function PerfilPage() {
                 value={form.bio}
                 onChange={(e) => setForm({ ...form, bio: e.target.value })}
               />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Intereses</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Ej. Desarrollo web, inglés, diseño UI"
+                value={form.interests}
+                onChange={(e) => setForm({ ...form, interests: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-2">
+              <div className="form-group">
+                <label className="form-label">Disponibilidad</label>
+                <select
+                  className="form-control"
+                  value={form.availability}
+                  onChange={(e) => setForm({ ...form, availability: e.target.value })}
+                >
+                  <option value="">Selecciona tu disponibilidad...</option>
+                  <option value="Mañanas (Lun - Vie)">Mañanas (Lun - Vie)</option>
+                  <option value="Tardes (Lun - Vie)">Tardes (Lun - Vie)</option>
+                  <option value="Noches (Lun - Vie)">Noches (Lun - Vie)</option>
+                  <option value="Fines de semana">Fines de semana</option>
+                  <option value="Horario flexible">Horario flexible</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Modalidad preferida</label>
+                <select
+                  className="form-control"
+                  value={form.preferredModality}
+                  onChange={(e) => setForm({ ...form, preferredModality: e.target.value })}
+                >
+                  <option value="VIRTUAL">Virtual</option>
+                  <option value="IN_PERSON">Presencial</option>
+                  <option value="HYBRID">Híbrida</option>
+                </select>
+              </div>
             </div>
             <button type="submit" className="btn btn-primary">
               <Save size={16} /> Guardar cambios
