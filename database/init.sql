@@ -3,15 +3,18 @@
 
 -- 1. tabla de Usuarios
 CREATE TABLE IF NOT EXISTS users (
-    id              BIGSERIAL PRIMARY KEY,
-    name            VARCHAR(100) NOT NULL,
-    email           VARCHAR(150) NOT NULL UNIQUE,
-    password_hash   VARCHAR(255) NOT NULL,
-    bio             TEXT,
-    location        VARCHAR(120),
-    role            VARCHAR(30) NOT NULL DEFAULT 'ROLE_USER',
-    avatar_url      VARCHAR(500),
-    created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id                  BIGSERIAL PRIMARY KEY,
+    name                VARCHAR(100) NOT NULL,
+    email               VARCHAR(150) NOT NULL UNIQUE,
+    password_hash       VARCHAR(255) NOT NULL,
+    bio                 TEXT,
+    location            VARCHAR(120),
+    interests           TEXT,
+    availability        VARCHAR(200),
+    preferred_modality  VARCHAR(30) DEFAULT 'VIRTUAL',
+    role                VARCHAR(30) NOT NULL DEFAULT 'ROLE_USER',
+    avatar_url          VARCHAR(500),
+    created_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 2 tabla de Categorias 
@@ -31,6 +34,7 @@ CREATE TABLE IF NOT EXISTS skills (
     description     TEXT NOT NULL,
     type            VARCHAR(20) NOT NULL CHECK (type IN ('OFFER', 'SEEK')),
     level           VARCHAR(20) NOT NULL CHECK (level IN ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')),
+    availability    VARCHAR(200),
     created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -54,6 +58,8 @@ CREATE TABLE IF NOT EXISTS sessions (
     swap_request_id     BIGINT NOT NULL REFERENCES swap_requests(id) ON DELETE CASCADE,
     scheduled_at        TIMESTAMP NOT NULL,
     duration_minutes    INTEGER NOT NULL DEFAULT 60,
+    modality            VARCHAR(30) NOT NULL DEFAULT 'VIRTUAL'
+                        CHECK (modality IN ('VIRTUAL', 'IN_PERSON')),
     meeting_link        VARCHAR(500),
     notes               TEXT,
     status              VARCHAR(20) NOT NULL DEFAULT 'SCHEDULED'
