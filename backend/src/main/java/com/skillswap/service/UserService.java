@@ -31,6 +31,11 @@ public class UserService {
         user.setName(request.name());
         user.setBio(request.bio());
         user.setLocation(request.location());
+        user.setInterests(request.interests());
+        user.setAvailability(request.availability());
+        if (request.preferredModality() != null && !request.preferredModality().isBlank()) {
+            user.setPreferredModality(request.preferredModality());
+        }
         if (request.avatarUrl() != null && !request.avatarUrl().isBlank()) {
             user.setAvatarUrl(request.avatarUrl());
         }
@@ -48,6 +53,9 @@ public class UserService {
                 user.getEmail(),
                 user.getBio(),
                 user.getLocation(),
+                user.getInterests(),
+                user.getAvailability(),
+                user.getPreferredModality(),
                 user.getRole(),
                 user.getAvatarUrl(),
                 user.getCreatedAt()

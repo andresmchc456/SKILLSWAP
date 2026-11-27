@@ -25,7 +25,9 @@ public class SkillDtos {
             SkillType type,
 
             @NotNull(message = "El nivel es obligatorio")
-            SkillLevel level
+            SkillLevel level,
+
+            String availability
     ) {}
 
     public record SkillResponse(
@@ -34,6 +36,7 @@ public class SkillDtos {
             String description,
             SkillType type,
             SkillLevel level,
+            String availability,
             Long categoryId,
             String categoryName,
             Long userId,

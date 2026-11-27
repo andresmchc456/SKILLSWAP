@@ -1,6 +1,7 @@
 package com.skillswap.controller;
 
 import com.skillswap.dto.SkillDtos;
+import com.skillswap.entity.SkillLevel;
 import com.skillswap.entity.SkillType;
 import com.skillswap.service.SkillService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -28,9 +29,10 @@ public class SkillController {
     public ResponseEntity<List<SkillDtos.SkillResponse>> search(
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) SkillType type,
+            @RequestParam(required = false) SkillLevel level,
             @RequestParam(required = false) String search
     ) {
-        return ResponseEntity.ok(skillService.search(categoryId, type, search));
+        return ResponseEntity.ok(skillService.search(categoryId, type, level, search));
     }
 
     @GetMapping("/mine")

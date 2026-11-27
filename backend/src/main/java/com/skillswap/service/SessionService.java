@@ -2,6 +2,7 @@ package com.skillswap.service;
 
 import com.skillswap.dto.SessionDtos;
 import com.skillswap.entity.Session;
+import com.skillswap.entity.SessionModality;
 import com.skillswap.entity.SessionStatus;
 import com.skillswap.entity.SwapRequest;
 import com.skillswap.entity.SwapStatus;
@@ -53,6 +54,7 @@ public class SessionService {
                 .swapRequest(swap)
                 .scheduledAt(request.scheduledAt())
                 .durationMinutes(request.durationMinutes())
+                .modality(request.modality() != null ? request.modality() : SessionModality.VIRTUAL)
                 .meetingLink(request.meetingLink())
                 .notes(request.notes())
                 .status(SessionStatus.SCHEDULED)
@@ -91,6 +93,7 @@ public class SessionService {
                 s.getSwapRequest().getProvider().getName(),
                 s.getScheduledAt(),
                 s.getDurationMinutes(),
+                s.getModality(),
                 s.getMeetingLink(),
                 s.getNotes(),
                 s.getStatus(),

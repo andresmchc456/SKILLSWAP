@@ -30,6 +30,11 @@ public class Session {
     @Builder.Default
     private Integer durationMinutes = 60;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    @Builder.Default
+    private SessionModality modality = SessionModality.VIRTUAL;
+
     @Column(name = "meeting_link", length = 500)
     private String meetingLink;
 

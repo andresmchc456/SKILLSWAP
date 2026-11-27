@@ -14,6 +14,9 @@ public class UserDtos {
             String email,
             String bio,
             String location,
+            String interests,
+            String availability,
+            String preferredModality,
             Role role,
             String avatarUrl,
             LocalDateTime createdAt
@@ -25,6 +28,9 @@ public class UserDtos {
             String name,
             String bio,
             String location,
+            String interests,
+            String availability,
+            String preferredModality,
             String avatarUrl
     ) {}
 }

@@ -4,6 +4,7 @@ import com.skillswap.dto.SkillDtos;
 import com.skillswap.entity.Category;
 import com.skillswap.entity.Role;
 import com.skillswap.entity.Skill;
+import com.skillswap.entity.SkillLevel;
 import com.skillswap.entity.SkillType;
 import com.skillswap.entity.User;
 import com.skillswap.exception.ForbiddenException;
@@ -24,9 +25,9 @@ public class SkillService {
     private final CategoryRepository categoryRepository;
     private final UserService userService;
 
-    public List<SkillDtos.SkillResponse> search(Long categoryId, SkillType type, String search) {
-        String normalizedSearch = (search != null && !search.isBlank()) ? search.trim() : null;
-        return skillRepository.searchSkills(categoryId, type, normalizedSearch)
+    public List<SkillDtos.SkillResponse> search(Long categoryId, SkillType type, SkillLevel level, String search) {
+        String normalizedSearch = (search != null && !search.isBlank()) ? search.trim() : "";
+        return skillRepository.searchSkills(categoryId, type, level, normalizedSearch)
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -53,6 +54,7 @@ public class SkillService {
                 .description(request.description())
                 .type(request.type())
                 .level(request.level())
+                .availability(request.availability())
                 .build();
 
         return toResponse(skillRepository.save(skill));
@@ -76,6 +78,7 @@ public class SkillService {
         skill.setDescription(request.description());
         skill.setType(request.type());
         skill.setLevel(request.level());
+        skill.setAvailability(request.availability());
 
         return toResponse(skillRepository.save(skill));
     }
@@ -99,6 +102,7 @@ public class SkillService {
                 skill.getDescription(),
                 skill.getType(),
                 skill.getLevel(),
+                skill.getAvailability(),
                 skill.getCategory().getId(),
                 skill.getCategory().getName(),
                 skill.getUser().getId(),

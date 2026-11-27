@@ -34,6 +34,16 @@ public class User {
     @Column(length = 120)
     private String location;
 
+    @Column(columnDefinition = "TEXT")
+    private String interests;
+
+    @Column(length = 200)
+    private String availability;
+
+    @Column(name = "preferred_modality", length = 30)
+    @Builder.Default
+    private String preferredModality = "VIRTUAL";
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     @Builder.Default

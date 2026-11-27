@@ -1,5 +1,6 @@
 package com.skillswap.dto;
 
+import com.skillswap.entity.SessionModality;
 import com.skillswap.entity.SessionStatus;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -19,6 +20,8 @@ public class SessionDtos {
             @Min(value = 15, message = "La duración mínima es de 15 minutos")
             Integer durationMinutes,
 
+            SessionModality modality,
+
             String meetingLink,
             String notes
     ) {}
@@ -36,6 +39,7 @@ public class SessionDtos {
             String providerName,
             LocalDateTime scheduledAt,
             Integer durationMinutes,
+            SessionModality modality,
             String meetingLink,
             String notes,
             SessionStatus status,

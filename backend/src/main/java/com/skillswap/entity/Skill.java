@@ -41,6 +41,9 @@ public class Skill {
     @Column(nullable = false, length = 20)
     private SkillLevel level;
 
+    @Column(length = 200)
+    private String availability;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
