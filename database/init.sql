@@ -1,7 +1,7 @@
--- ============================================================
--- SkillSwap - DDL y Datos Semilla (PostgreSQL)
--- ============================================================
+-- crea las tablas y datos semilla para la base de datos skillswap
+-- Datos Semilla (PostgreSQL) BD
 
+-- 1. tabla de Usuarios
 CREATE TABLE IF NOT EXISTS users (
     id              BIGSERIAL PRIMARY KEY,
     name            VARCHAR(100) NOT NULL,
@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
     created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 2 tabla de Categorias 
 CREATE TABLE IF NOT EXISTS categories (
     id              BIGSERIAL PRIMARY KEY,
     name            VARCHAR(80) NOT NULL UNIQUE,
@@ -21,6 +22,7 @@ CREATE TABLE IF NOT EXISTS categories (
     icon            VARCHAR(50)
 );
 
+-- 3 Tabla de Habilidades (publicaciones)
 CREATE TABLE IF NOT EXISTS skills (
     id              BIGSERIAL PRIMARY KEY,
     user_id         BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -32,6 +34,7 @@ CREATE TABLE IF NOT EXISTS skills (
     created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 4 Tabla de Solicitudes de intercambio
 CREATE TABLE IF NOT EXISTS swap_requests (
     id                  BIGSERIAL PRIMARY KEY,
     requester_id        BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -45,6 +48,7 @@ CREATE TABLE IF NOT EXISTS swap_requests (
     updated_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 5 Tabla de Sesiones (intercambios)
 CREATE TABLE IF NOT EXISTS sessions (
     id                  BIGSERIAL PRIMARY KEY,
     swap_request_id     BIGINT NOT NULL REFERENCES swap_requests(id) ON DELETE CASCADE,
@@ -57,15 +61,27 @@ CREATE TABLE IF NOT EXISTS sessions (
     created_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 6. Tabla de Calificaciones / Reseñas
+CREATE TABLE reviews (
+    id BIGSERIAL PRIMARY KEY,
+    puntuacion INT NOT NULL CHECK (puntuacion BETWEEN 1 AND 5),
+    comentario TEXT,
+    session_id BIGINT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+    author_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    target_user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_review_per_session_author UNIQUE (session_id, author_id),
+    CONSTRAINT chk_no_self_review CHECK (author_id <> target_user_id)
+);
+
+-- 7. Tabla de Usuarios (demo)
 CREATE INDEX IF NOT EXISTS idx_skills_user ON skills(user_id);
 CREATE INDEX IF NOT EXISTS idx_skills_category ON skills(category_id);
 CREATE INDEX IF NOT EXISTS idx_swap_requester ON swap_requests(requester_id);
 CREATE INDEX IF NOT EXISTS idx_swap_provider ON swap_requests(provider_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_swap ON sessions(swap_request_id);
 
--- ============================================================
 -- Datos Semilla: Categorías
--- ============================================================
 INSERT INTO categories (name, description, icon) VALUES
     ('Programación', 'Desarrollo web, móvil, backend, bases de datos y DevOps', 'code'),
     ('Idiomas', 'Práctica conversacional, gramática y preparación de exámenes', 'languages'),
@@ -75,11 +91,12 @@ INSERT INTO categories (name, description, icon) VALUES
     ('Cocina', 'Repostería, cocina internacional y técnicas culinarias', 'utensils')
 ON CONFLICT (name) DO NOTHING;
 
--- ============================================================
+
 -- Datos Semilla: Usuarios Demo
 -- Contraseña para todos los usuarios demo: password
 -- Hash BCrypt estándar ($2a$10$...)
--- ============================================================
+
+-- 8. Tabla de Usuarios 
 INSERT INTO users (name, email, password_hash, bio, location, role, avatar_url) VALUES
     (
         'Admin SkillSwap',
@@ -119,9 +136,8 @@ INSERT INTO users (name, email, password_hash, bio, location, role, avatar_url) 
     )
 ON CONFLICT (email) DO NOTHING;
 
--- ============================================================
+
 -- Datos Semilla: Habilidades
--- ============================================================
 INSERT INTO skills (user_id, category_id, title, description, type, level)
 SELECT u.id, c.id, 'Spring Boot & APIs REST', 'Enseño arquitectura limpia con Spring Boot, JPA y seguridad JWT.', 'OFFER', 'ADVANCED'
 FROM users u, categories c WHERE u.email = 'laura@skillswap.dev' AND c.name = 'Programación';
@@ -146,9 +162,8 @@ INSERT INTO skills (user_id, category_id, title, description, type, level)
 SELECT u.id, c.id, 'React con Vite y Tailwind', 'Quiero aprender a construir interfaces modernas en React.', 'SEEK', 'BEGINNER'
 FROM users u, categories c WHERE u.email = 'sofia@skillswap.dev' AND c.name = 'Programación';
 
--- ============================================================
+
 -- Datos Semilla: Solicitudes de Intercambio y Agenda
--- ============================================================
 INSERT INTO swap_requests (requester_id, provider_id, requested_skill_id, offered_skill_id, message, status)
 SELECT
     laura.id,

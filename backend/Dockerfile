@@ -1,3 +1,5 @@
+# Dockerfile sirve para crear la imagen de la aplicacion
+# Esta basado en una imagen de maven y java backed para compilar
 FROM maven:3.9.9-eclipse-temurin-21-alpine AS build
 WORKDIR /app
 COPY pom.xml .

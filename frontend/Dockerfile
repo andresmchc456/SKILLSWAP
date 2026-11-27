@@ -1,3 +1,5 @@
+# Dockerfile sirve para crear la imagen de la aplicacion
+# Esta basado en una imagen de node y nginx para servir el front
 FROM node:22-alpine AS build
 WORKDIR /app
 ARG VITE_API_BASE_URL=http://localhost:8080/api
