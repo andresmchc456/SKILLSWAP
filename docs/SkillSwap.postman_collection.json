@@ -1,0 +1,278 @@
+{
+  "info": {
+    "name": "SkillSwap API",
+    "_postman_id": "8a4f2c1e-6c4d-4d9a-9f1b-1234567890ab",
+    "description": "Colección de pruebas funcionales para la API REST de SkillSwap (Spring Boot + JWT).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nuevo Usuario\",\n  \"email\": \"nuevo@skillswap.dev\",\n  \"password\": \"password123\",\n  \"bio\": \"Aprendiendo desarrollo full stack\",\n  \"location\": \"Bogotá, Colombia\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (Guarda JWT automático)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) {",
+                  "    pm.collectionVariables.set('token', res.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"laura@skillswap.dev\",\n  \"password\": \"password\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Admin (Guarda JWT automático)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) {",
+                  "    pm.collectionVariables.set('token', res.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@skillswap.dev\",\n  \"password\": \"password\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Users",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/me" }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Laura Méndez\",\n  \"bio\": \"Desarrolladora Full Stack\",\n  \"location\": \"Bogotá, Colombia\",\n  \"interests\": \"Java, React, Inglés\",\n  \"availability\": \"Noches (Lun - Vie)\",\n  \"preferredModality\": \"VIRTUAL\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List All Users (ADMIN)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users" }
+        }
+      ]
+    },
+    {
+      "name": "3. Categories",
+      "item": [
+        {
+          "name": "List Categories",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/categories" }
+        },
+        {
+          "name": "Create Category (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fotografía\",\n  \"description\": \"Edición y composición fotográfica\",\n  \"icon\": \"camera\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Skills",
+      "item": [
+        {
+          "name": "Search Skills (Filtros)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/skills?type=OFFER&level=ADVANCED"
+          }
+        },
+        {
+          "name": "Get My Skills",
+          "request": { "method": "GET", "url": "{{baseUrl}}/skills/mine" }
+        },
+        {
+          "name": "Create Skill",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/skills",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 1,\n  \"title\": \"Docker para Principiantes\",\n  \"description\": \"Contenedores y Docker Compose desde cero\",\n  \"type\": \"OFFER\",\n  \"level\": \"INTERMEDIATE\",\n  \"availability\": \"Fines de semana\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Report Skill",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/skills/3/report",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Descripción incompleta o spam\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Reported Skills (ADMIN)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/skills/reported" }
+        },
+        {
+          "name": "Dismiss Report (ADMIN)",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/skills/3/dismiss-report" }
+        }
+      ]
+    },
+    {
+      "name": "5. Swap Requests",
+      "item": [
+        {
+          "name": "List My Swaps",
+          "request": { "method": "GET", "url": "{{baseUrl}}/swaps" }
+        },
+        {
+          "name": "Create Swap Request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/swaps",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestedSkillId\": 3,\n  \"offeredSkillId\": 1,\n  \"message\": \"Me gustaría aprender Figma contigo.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Swap Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/swaps/1/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACCEPTED\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Sessions",
+      "item": [
+        {
+          "name": "List My Sessions",
+          "request": { "method": "GET", "url": "{{baseUrl}}/sessions" }
+        },
+        {
+          "name": "Create Session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/sessions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"swapRequestId\": 1,\n  \"scheduledAt\": \"2026-12-10T18:00:00\",\n  \"durationMinutes\": 60,\n  \"modality\": \"VIRTUAL\",\n  \"meetingLink\": \"https://meet.jit.si/skillswap-demo\",\n  \"notes\": \"Primera sesión práctica\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Complete Session",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/sessions/1/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Reviews",
+      "item": [
+        {
+          "name": "Create Review",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": 1,\n  \"rating\": 5,\n  \"comment\": \"Excelente mentoría, muy clara y práctica.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get User Reviews",
+          "request": { "method": "GET", "url": "{{baseUrl}}/reviews/user/2" }
+        },
+        {
+          "name": "My Reviewed Sessions",
+          "request": { "method": "GET", "url": "{{baseUrl}}/reviews/my-reviewed-sessions" }
+        }
+      ]
+    }
+  ]
+}
