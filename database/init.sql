@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 
 -- 6. Tabla de Calificaciones / Reseñas
-CREATE TABLE reviews (
+CREATE TABLE IF NOT EXISTS reviews (
     id BIGSERIAL PRIMARY KEY,
     puntuacion INT NOT NULL CHECK (puntuacion BETWEEN 1 AND 5),
     comentario TEXT,
