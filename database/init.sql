@@ -35,6 +35,8 @@ CREATE TABLE IF NOT EXISTS skills (
     type            VARCHAR(20) NOT NULL CHECK (type IN ('OFFER', 'SEEK')),
     level           VARCHAR(20) NOT NULL CHECK (level IN ('BEGINNER', 'INTERMEDIATE', 'ADVANCED')),
     availability    VARCHAR(200),
+    reported        BOOLEAN NOT NULL DEFAULT FALSE,
+    report_reason   TEXT,
     created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
