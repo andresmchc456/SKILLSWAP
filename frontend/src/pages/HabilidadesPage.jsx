@@ -13,6 +13,7 @@ export default function HabilidadesPage() {
   const [filters, setFilters] = useState({ search: '', categoryId: '', type: '', level: '' });
 
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingSkillId, setEditingSkillId] = useState(null);
   const [newSkill, setNewSkill] = useState({
     categoryId: '',
     title: '',
@@ -56,15 +57,48 @@ export default function HabilidadesPage() {
     loadData();
   }, [loadData]);
 
-  const handleCreateSkill = async (e) => {
+  const openCreateModal = () => {
+    setEditingSkillId(null);
+    setNewSkill({
+      categoryId: categories[0]?.id || '',
+      title: '',
+      description: '',
+      type: 'OFFER',
+      level: 'INTERMEDIATE',
+      availability: '',
+    });
+    setShowCreateModal(true);
+  };
+
+  const openEditModal = (skill) => {
+    setEditingSkillId(skill.id);
+    setNewSkill({
+      categoryId: skill.categoryId,
+      title: skill.title,
+      description: skill.description,
+      type: skill.type,
+      level: skill.level,
+      availability: skill.availability || '',
+    });
+    setShowCreateModal(true);
+  };
+
+  const handleSaveSkill = async (e) => {
     e.preventDefault();
-    await axiosClient.post('/skills', {
+    const payload = {
       ...newSkill,
       categoryId: Number(newSkill.categoryId),
-    });
+    };
+    if (editingSkillId) {
+      await axiosClient.put(`/skills/${editingSkillId}`, payload);
+      setFeedback('Habilidad actualizada correctamente.');
+    } else {
+      await axiosClient.post('/skills', payload);
+      setFeedback('Habilidad publicada correctamente.');
+    }
     setShowCreateModal(false);
+    setEditingSkillId(null);
     setNewSkill({ categoryId: categories[0]?.id || '', title: '', description: '', type: 'OFFER', level: 'INTERMEDIATE', availability: '' });
-    setFeedback('Habilidad publicada correctamente.');
     loadData();
   };
 
@@ -101,7 +135,7 @@ export default function HabilidadesPage() {
           <h1 className="page-title">Habilidades</h1>
           <p className="page-subtitle">Descubre qué ofrece la comunidad o publica tus propias habilidades.</p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setShowCreateModal(true)}>
+        <button type="button" className="btn btn-primary" onClick={openCreateModal}>
           <Plus size={16} />
           Publicar habilidad
         </button>
@@ -163,14 +197,22 @@ export default function HabilidadesPage() {
             skill={skill}
             isOwner={skill.userId === user?.id}
             onRequestSwap={(s) => setSwapTarget(s)}
+            onEdit={openEditModal}
             onDelete={handleDeleteSkill}
             onReport={(s) => setReportTarget(s)}
           />
         ))}
       </div>
 
-      <Modal isOpen={showCreateModal} title="Publicar habilidad" onClose={() => setShowCreateModal(false)}>
-        <form onSubmit={handleCreateSkill}>
+      <Modal
+        isOpen={showCreateModal}
+        title={editingSkillId ? 'Editar habilidad' : 'Publicar habilidad'}
+        onClose={() => {
+          setShowCreateModal(false);
+          setEditingSkillId(null);
+        }}
+      >
+        <form onSubmit={handleSaveSkill}>
           <div className="form-group">
             <label className="form-label">Título</label>
             <input
