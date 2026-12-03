@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { MapPin, ArrowLeftRight, Trash2, Flag } from 'lucide-react';
 
 const LEVEL_LABELS = {
@@ -40,7 +41,13 @@ export default function SkillCard({ skill, isOwner, onRequestSwap, onDelete, onR
               style={{ width: 32, height: 32 }}
             />
             <div>
-              <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>{skill.userName}</div>
+              <Link
+                to={`/usuarios/${skill.userId}`}
+                style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--primary)', textDecoration: 'underline' }}
+                title="Ver perfil público"
+              >
+                {skill.userName}
+              </Link>
               {skill.userLocation && (
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 3 }}>
                   <MapPin size={11} />

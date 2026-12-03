@@ -25,6 +25,12 @@ public class UserService {
         return toResponse(findByEmail(email));
     }
 
+    public UserDtos.UserResponse getById(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+        return toResponse(user);
+    }
+
     @Transactional
     public UserDtos.UserResponse updateProfile(String email, UserDtos.UpdateProfileRequest request) {
         User user = findByEmail(email);

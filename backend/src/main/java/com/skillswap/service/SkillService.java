@@ -42,6 +42,13 @@ public class SkillService {
                 .toList();
     }
 
+    public List<SkillDtos.SkillResponse> findByUserId(Long userId) {
+        return skillRepository.findByUserIdOrderByCreatedAtDesc(userId)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     @Transactional
     public SkillDtos.SkillResponse create(String email, SkillDtos.SkillRequest request) {
         User user = userService.findByEmail(email);

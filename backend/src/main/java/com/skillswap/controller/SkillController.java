@@ -44,6 +44,12 @@ public class SkillController {
         return ResponseEntity.ok(skillService.findMySkills(userDetails.getUsername()));
     }
 
+    @GetMapping("/user/{userId}")
+    @Operation(summary = "Listar habilidades publicadas por un usuario específico")
+    public ResponseEntity<List<SkillDtos.SkillResponse>> findByUser(@PathVariable Long userId) {
+        return ResponseEntity.ok(skillService.findByUserId(userId));
+    }
+
     @PostMapping
     @Operation(summary = "Publicar una nueva habilidad")
     public ResponseEntity<SkillDtos.SkillResponse> create(

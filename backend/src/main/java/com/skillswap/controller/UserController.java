@@ -37,6 +37,12 @@ public class UserController {
         return ResponseEntity.ok(userService.updateProfile(userDetails.getUsername(), request));
     }
 
+    @GetMapping("/{id}")
+    @Operation(summary = "Consultar perfil público de otro usuario")
+    public ResponseEntity<UserDtos.UserResponse> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.getById(id));
+    }
+
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Listar todos los usuarios (Solo ADMIN)")
