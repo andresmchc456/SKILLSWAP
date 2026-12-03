@@ -6,6 +6,7 @@ import HabilidadesPage from '../pages/HabilidadesPage';
 import SolicitudesPage from '../pages/SolicitudesPage';
 import AgendaPage from '../pages/AgendaPage';
 import PerfilPage from '../pages/PerfilPage';
+import AdminPage from '../pages/AdminPage';
 
 export default function AppRoutes() {
   return (
@@ -20,6 +21,10 @@ export default function AppRoutes() {
         <Route path="/solicitudes" element={<SolicitudesPage />} />
         <Route path="/agenda" element={<AgendaPage />} />
         <Route path="/perfil" element={<PerfilPage />} />
+      </Route>
+
+      <Route element={<ProtectedRoute allowedRoles={['ROLE_ADMIN']} />}>
+        <Route path="/admin" element={<AdminPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

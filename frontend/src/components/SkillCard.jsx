@@ -1,4 +1,4 @@
-import { MapPin, ArrowLeftRight, Trash2 } from 'lucide-react';
+import { MapPin, ArrowLeftRight, Trash2, Flag } from 'lucide-react';
 
 const LEVEL_LABELS = {
   BEGINNER: 'Principiante',
@@ -6,7 +6,7 @@ const LEVEL_LABELS = {
   ADVANCED: 'Avanzado',
 };
 
-export default function SkillCard({ skill, isOwner, onRequestSwap, onDelete }) {
+export default function SkillCard({ skill, isOwner, onRequestSwap, onDelete, onReport }) {
   const isOffer = skill.type === 'OFFER';
 
   return (
@@ -63,15 +63,26 @@ export default function SkillCard({ skill, isOwner, onRequestSwap, onDelete }) {
             Eliminar
           </button>
         ) : (
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            style={{ width: '100%' }}
-            onClick={() => onRequestSwap?.(skill)}
-          >
-            <ArrowLeftRight size={14} />
-            Solicitar intercambio
-          </button>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              style={{ flex: 1 }}
+              onClick={() => onRequestSwap?.(skill)}
+            >
+              <ArrowLeftRight size={14} />
+              Solicitar intercambio
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              title="Reportar publicación"
+              onClick={() => onReport?.(skill)}
+              style={{ color: 'var(--warning)' }}
+            >
+              <Flag size={14} />
+            </button>
+          </div>
         )}
       </div>
     </div>

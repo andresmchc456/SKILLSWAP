@@ -24,6 +24,8 @@ export default function HabilidadesPage() {
 
   const [swapTarget, setSwapTarget] = useState(null);
   const [swapForm, setSwapForm] = useState({ offeredSkillId: '', message: '' });
+  const [reportTarget, setReportTarget] = useState(null);
+  const [reportReason, setReportReason] = useState('');
   const [feedback, setFeedback] = useState('');
 
   useEffect(() => {
@@ -82,6 +84,14 @@ export default function HabilidadesPage() {
     setSwapTarget(null);
     setSwapForm({ offeredSkillId: '', message: '' });
     setFeedback('Solicitud de intercambio enviada.');
+  };
+
+  const handleReportSkill = async (e) => {
+    e.preventDefault();
+    await axiosClient.post(`/skills/${reportTarget.id}/report`, { reason: reportReason });
+    setReportTarget(null);
+    setReportReason('');
+    setFeedback('Publicación reportada para revisión del administrador.');
   };
 
   return (
@@ -154,6 +164,7 @@ export default function HabilidadesPage() {
             isOwner={skill.userId === user?.id}
             onRequestSwap={(s) => setSwapTarget(s)}
             onDelete={handleDeleteSkill}
+            onReport={(s) => setReportTarget(s)}
           />
         ))}
       </div>
@@ -292,6 +303,29 @@ export default function HabilidadesPage() {
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
             Enviar solicitud
+          </button>
+        </form>
+      </Modal>
+
+      <Modal isOpen={Boolean(reportTarget)} title="Reportar publicación" onClose={() => setReportTarget(null)}>
+        <form onSubmit={handleReportSkill}>
+          <p style={{ fontSize: '0.9rem', marginBottom: '1rem', color: 'var(--text-muted)' }}>
+            Reportando: <strong>{reportTarget?.title}</strong> ({reportTarget?.userName})
+          </p>
+          <div className="form-group">
+            <label className="form-label">Motivo del reporte</label>
+            <textarea
+              className="form-control"
+              rows={3}
+              required
+              minLength={5}
+              value={reportReason}
+              onChange={(e) => setReportReason(e.target.value)}
+              placeholder="Describe brevemente por qué esta publicación debe ser revisada..."
+            />
+          </div>
+          <button type="submit" className="btn btn-danger" style={{ width: '100%' }}>
+            Enviar reporte
           </button>
         </form>
       </Modal>

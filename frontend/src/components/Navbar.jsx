@@ -44,6 +44,12 @@ export default function Navbar() {
             <User size={16} />
             <span>Perfil</span>
           </NavLink>
+          {isAdmin && (
+            <NavLink to="/admin" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <Shield size={16} />
+              <span>Admin</span>
+            </NavLink>
+          )}
         </nav>
 
         <div className="nav-actions">
