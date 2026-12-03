@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Save, Plus, Trash2 } from 'lucide-react';
+import { Save, Plus, Trash2, Star } from 'lucide-react';
 import axiosClient from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
 
@@ -18,12 +18,16 @@ export default function PerfilPage() {
 
   const [categories, setCategories] = useState([]);
   const [newCategory, setNewCategory] = useState({ name: '', description: '' });
+  const [reviewsSummary, setReviewsSummary] = useState({ averageRating: 0, totalReviews: 0, reviews: [] });
 
   useEffect(() => {
+    if (user?.id) {
+      axiosClient.get(`/reviews/user/${user.id}`).then((res) => setReviewsSummary(res.data));
+    }
     if (isAdmin) {
       axiosClient.get('/categories').then((res) => setCategories(res.data));
     }
-  }, [isAdmin]);
+  }, [isAdmin, user?.id]);
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -152,6 +156,39 @@ export default function PerfilPage() {
               <Save size={16} /> Guardar cambios
             </button>
           </form>
+        </div>
+
+        <div className="card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <h2 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Mis Reseñas Recibidas</h2>
+            <span className="badge badge-primary" style={{ fontSize: '0.85rem' }}>
+              <Star size={14} style={{ marginRight: 4 }} />
+              {reviewsSummary.averageRating.toFixed(1)} / 5 ({reviewsSummary.totalReviews})
+            </span>
+          </div>
+          {reviewsSummary.reviews.length === 0 ? (
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+              Aún no has recibido calificaciones de sesiones completadas.
+            </p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              {reviewsSummary.reviews.map((rev) => (
+                <div
+                  key={rev.id}
+                  style={{ padding: '0.85rem', background: 'var(--surface-alt)', borderRadius: 8 }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
+                    <strong>{rev.authorName}</strong>
+                    <span className="badge badge-warning">★ {rev.rating} / 5</span>
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--primary)', marginBottom: '0.3rem' }}>
+                    {rev.skillTitle}
+                  </div>
+                  {rev.comment && <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>{rev.comment}</p>}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {isAdmin && (

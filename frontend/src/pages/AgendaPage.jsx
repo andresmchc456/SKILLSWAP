@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { CalendarPlus, Video, Clock, CheckCircle } from 'lucide-react';
+import { CalendarPlus, Video, Clock, CheckCircle, Star } from 'lucide-react';
 import axiosClient from '../api/axiosClient';
 import Modal from '../components/Modal';
 
@@ -12,7 +12,11 @@ const SESSION_BADGE = {
 export default function AgendaPage() {
   const [sessions, setSessions] = useState([]);
   const [acceptedSwaps, setAcceptedSwaps] = useState([]);
+  const [reviewedSessionIds, setReviewedSessionIds] = useState([]);
   const [showModal, setShowModal] = useState(false);
+  const [reviewTarget, setReviewTarget] = useState(null);
+  const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
+  const [feedback, setFeedback] = useState('');
   const [form, setForm] = useState({
     swapRequestId: '',
     scheduledAt: '',
@@ -23,11 +27,13 @@ export default function AgendaPage() {
   });
 
   const loadAgenda = useCallback(async () => {
-    const [sessionsRes, swapsRes] = await Promise.all([
+    const [sessionsRes, swapsRes, reviewedRes] = await Promise.all([
       axiosClient.get('/sessions'),
       axiosClient.get('/swaps'),
+      axiosClient.get('/reviews/my-reviewed-sessions'),
     ]);
     setSessions(sessionsRes.data);
+    setReviewedSessionIds(reviewedRes.data);
     const accepted = swapsRes.data.filter((s) => s.status === 'ACCEPTED');
     setAcceptedSwaps(accepted);
     if (accepted.length > 0 && !form.swapRequestId) {
@@ -56,6 +62,19 @@ export default function AgendaPage() {
     loadAgenda();
   };
 
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    await axiosClient.post('/reviews', {
+      sessionId: reviewTarget.id,
+      rating: Number(reviewForm.rating),
+      comment: reviewForm.comment,
+    });
+    setReviewTarget(null);
+    setReviewForm({ rating: 5, comment: '' });
+    setFeedback('¡Gracias por tu calificación!');
+    loadAgenda();
+  };
+
   return (
     <div className="container">
       <div className="page-header">
@@ -74,6 +93,8 @@ export default function AgendaPage() {
           Agendar sesión
         </button>
       </div>
+
+      {feedback && <div className="alert alert-success">{feedback}</div>}
 
       {sessions.length === 0 ? (
         <div className="card">No tienes sesiones agendadas por el momento.</div>
@@ -111,6 +132,21 @@ export default function AgendaPage() {
                   <button type="button" className="btn btn-success btn-sm" onClick={() => updateStatus(s.id, 'COMPLETED')}>
                     <CheckCircle size={14} /> Completar
                   </button>
+                )}
+                {s.status === 'COMPLETED' && (
+                  reviewedSessionIds.includes(s.id) ? (
+                    <span className="badge badge-primary">
+                      <Star size={12} style={{ marginRight: 4 }} /> Ya calificada
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => setReviewTarget(s)}
+                    >
+                      <Star size={14} /> Calificar experiencia
+                    </button>
+                  )
                 )}
               </div>
             </div>
@@ -191,6 +227,43 @@ export default function AgendaPage() {
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
             Confirmar sesión
+          </button>
+        </form>
+      </Modal>
+
+      <Modal isOpen={Boolean(reviewTarget)} title="Calificar experiencia" onClose={() => setReviewTarget(null)}>
+        <form onSubmit={handleSubmitReview}>
+          <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
+            Sesión: <strong>{reviewTarget?.skillTitle}</strong>
+          </p>
+          <div className="form-group">
+            <label className="form-label">Puntuación (1 a 5 estrellas)</label>
+            <div style={{ display: 'flex', gap: '0.4rem' }}>
+              {[1, 2, 3, 4, 5].map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  className={`btn btn-sm ${reviewForm.rating >= num ? 'btn-primary' : 'btn-outline'}`}
+                  onClick={() => setReviewForm({ ...reviewForm, rating: num })}
+                >
+                  <Star size={14} /> {num}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Comentario</label>
+            <textarea
+              className="form-control"
+              rows={3}
+              required
+              placeholder="Comparte cómo fue tu experiencia en el intercambio..."
+              value={reviewForm.comment}
+              onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
+            />
+          </div>
+          <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
+            Enviar calificación
           </button>
         </form>
       </Modal>
