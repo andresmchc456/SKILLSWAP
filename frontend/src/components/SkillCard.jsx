@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MapPin, ArrowLeftRight, Trash2, Flag } from 'lucide-react';
+import { MapPin, ArrowLeftRight, Trash2, Flag, Pencil } from 'lucide-react';
 
 const LEVEL_LABELS = {
   BEGINNER: 'Principiante',
@@ -7,7 +7,7 @@ const LEVEL_LABELS = {
   ADVANCED: 'Avanzado',
 };
 
-export default function SkillCard({ skill, isOwner, onRequestSwap, onDelete, onReport }) {
+export default function SkillCard({ skill, isOwner, onRequestSwap, onEdit, onDelete, onReport }) {
   const isOffer = skill.type === 'OFFER';
 
   return (
@@ -60,15 +60,26 @@ export default function SkillCard({ skill, isOwner, onRequestSwap, onDelete, onR
         </div>
 
         {isOwner ? (
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            style={{ width: '100%', color: 'var(--danger)' }}
-            onClick={() => onDelete?.(skill.id)}
-          >
-            <Trash2 size={14} />
-            Eliminar
-          </button>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              style={{ flex: 1 }}
+              onClick={() => onEdit?.(skill)}
+            >
+              <Pencil size={14} />
+              Editar
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              style={{ flex: 1, color: 'var(--danger)' }}
+              onClick={() => onDelete?.(skill.id)}
+            >
+              <Trash2 size={14} />
+              Eliminar
+            </button>
+          </div>
         ) : (
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             <button
