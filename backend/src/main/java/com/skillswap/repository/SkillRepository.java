@@ -13,6 +13,9 @@ public interface SkillRepository extends JpaRepository<Skill, Long> {
 
     List<Skill> findByUserIdOrderByCreatedAtDesc(Long userId);
 
+    @Query("SELECT s FROM Skill s JOIN FETCH s.user JOIN FETCH s.category WHERE s.reported = true ORDER BY s.createdAt DESC")
+    List<Skill> findReportedSkills();
+
     @Query("""
         SELECT s FROM Skill s
         JOIN FETCH s.user

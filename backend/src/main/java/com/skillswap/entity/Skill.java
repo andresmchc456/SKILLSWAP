@@ -44,6 +44,13 @@ public class Skill {
     @Column(length = 200)
     private String availability;
 
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    @Builder.Default
+    private boolean reported = false;
+
+    @Column(name = "report_reason", columnDefinition = "TEXT")
+    private String reportReason;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

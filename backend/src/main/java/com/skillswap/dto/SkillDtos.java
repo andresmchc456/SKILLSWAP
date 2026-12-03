@@ -30,6 +30,12 @@ public class SkillDtos {
             String availability
     ) {}
 
+    public record ReportSkillRequest(
+            @NotBlank(message = "El motivo del reporte es obligatorio")
+            @Size(min = 5, max = 500, message = "El motivo debe tener entre 5 y 500 caracteres")
+            String reason
+    ) {}
+
     public record SkillResponse(
             Long id,
             String title,
@@ -37,6 +43,8 @@ public class SkillDtos {
             SkillType type,
             SkillLevel level,
             String availability,
+            boolean reported,
+            String reportReason,
             Long categoryId,
             String categoryName,
             Long userId,

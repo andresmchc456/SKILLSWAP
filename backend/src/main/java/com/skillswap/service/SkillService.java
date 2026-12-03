@@ -7,6 +7,7 @@ import com.skillswap.entity.Skill;
 import com.skillswap.entity.SkillLevel;
 import com.skillswap.entity.SkillType;
 import com.skillswap.entity.User;
+import com.skillswap.exception.BadRequestException;
 import com.skillswap.exception.ForbiddenException;
 import com.skillswap.exception.ResourceNotFoundException;
 import com.skillswap.repository.CategoryRepository;
@@ -95,6 +96,36 @@ public class SkillService {
         skillRepository.delete(skill);
     }
 
+    @Transactional
+    public SkillDtos.SkillResponse reportSkill(Long id, String email, String reason) {
+        User user = userService.findByEmail(email);
+        Skill skill = skillRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Habilidad no encontrada"));
+
+        if (skill.getUser().getId().equals(user.getId())) {
+            throw new BadRequestException("No puedes reportar tu propia publicación");
+        }
+
+        skill.setReported(true);
+        skill.setReportReason(reason);
+        return toResponse(skillRepository.save(skill));
+    }
+
+    public List<SkillDtos.SkillResponse> findReportedSkills() {
+        return skillRepository.findReportedSkills().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional
+    public SkillDtos.SkillResponse dismissReport(Long id) {
+        Skill skill = skillRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Habilidad no encontrada"));
+        skill.setReported(false);
+        skill.setReportReason(null);
+        return toResponse(skillRepository.save(skill));
+    }
+
     private SkillDtos.SkillResponse toResponse(Skill skill) {
         return new SkillDtos.SkillResponse(
                 skill.getId(),
@@ -103,6 +134,8 @@ public class SkillService {
                 skill.getType(),
                 skill.getLevel(),
                 skill.getAvailability(),
+                skill.isReported(),
+                skill.getReportReason(),
                 skill.getCategory().getId(),
                 skill.getCategory().getName(),
                 skill.getUser().getId(),

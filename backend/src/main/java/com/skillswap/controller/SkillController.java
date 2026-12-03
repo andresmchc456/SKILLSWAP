@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
@@ -64,12 +65,36 @@ public class SkillController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Eliminar una habilidad propia")
+    @Operation(summary = "Eliminar una habilidad propia (o cualquier publicación siendo ADMIN)")
     public ResponseEntity<Void> delete(
             @PathVariable Long id,
             @AuthenticationPrincipal UserDetails userDetails
     ) {
         skillService.delete(id, userDetails.getUsername());
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/report")
+    @Operation(summary = "Reportar una publicación inapropiada")
+    public ResponseEntity<SkillDtos.SkillResponse> report(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserDetails userDetails,
+            @Valid @RequestBody SkillDtos.ReportSkillRequest request
+    ) {
+        return ResponseEntity.ok(skillService.reportSkill(id, userDetails.getUsername(), request.reason()));
+    }
+
+    @GetMapping("/reported")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Listar publicaciones reportadas (Solo ADMIN)")
+    public ResponseEntity<List<SkillDtos.SkillResponse>> findReported() {
+        return ResponseEntity.ok(skillService.findReportedSkills());
+    }
+
+    @PatchMapping("/{id}/dismiss-report")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Descartar reporte de una publicación (Solo ADMIN)")
+    public ResponseEntity<SkillDtos.SkillResponse> dismissReport(@PathVariable Long id) {
+        return ResponseEntity.ok(skillService.dismissReport(id));
     }
 }
