@@ -1,3 +1,4 @@
+// obtener informacion de los usuarios.
 package com.skillswap.repository;
 
 import com.skillswap.entity.User;
@@ -7,5 +8,6 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
+
     boolean existsByEmail(String email);
 }
