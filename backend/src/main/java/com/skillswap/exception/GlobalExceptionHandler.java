@@ -1,3 +1,4 @@
+//maneja todas las excepciones de la aplicacion y devuelve respuestas de error estandarizadas
 package com.skillswap.exception;
 
 import org.springframework.http.HttpStatus;
@@ -50,8 +51,7 @@ public class GlobalExceptionHandler {
                 "Validation Failed",
                 "Hay errores de validación en la solicitud",
                 LocalDateTime.now(),
-                errors
-        );
+                errors);
         return ResponseEntity.badRequest().body(apiError);
     }
 

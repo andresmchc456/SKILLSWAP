@@ -1,3 +1,4 @@
+//se utiliza para indicar que una solicitud es invalida y el servidor no puede procesarla
 package com.skillswap.exception;
 
 public class BadRequestException extends RuntimeException {
