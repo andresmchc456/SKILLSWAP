@@ -1,3 +1,5 @@
+//paquete donde se encuentra la clase security config
+
 package com.skillswap.config;
 
 import com.skillswap.security.CustomUserDetailsService;
@@ -23,41 +25,44 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfigurationSource;
 
-@Configuration
-@EnableWebSecurity
-@EnableMethodSecurity
-@RequiredArgsConstructor
-public class SecurityConfig {
+@Configuration // le dice a spring que esta clase es una configuracion
+@EnableWebSecurity // le dice a spring que esta clase es una configuracion de seguridad
+@EnableMethodSecurity // le dice a spring que esta clase es una configuracion de seguridad
+@RequiredArgsConstructor // le dice a spring que esta clase es una configuracion de seguridad
+public class SecurityConfig {// clase que configura la seguridad de la aplicacion
 
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
-    private final CustomUserDetailsService userDetailsService;
-    private final CorsConfigurationSource corsConfigurationSource;
+    // JwtAuthenticationFilter: clase que filtra el token jwt
+    private final JwtAuthenticationFilter jwtAuthenticationFilter; // filtro que autentica el token jwt
+    private final CustomUserDetailsService userDetailsService; // servicio que autentica el usuario
+    private final CorsConfigurationSource corsConfigurationSource; // configuracion de cors
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {// configuracion de la seguridad
+        // jwt: JSON Web Token
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))//
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
-                )
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))// Manejo de
+                                                                                                     // excepciones
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/skills/mine").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/skills/reported").hasRole("ADMIN")
+                        .requestMatchers("/api/auth/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/skills/mine").authenticated()// GET /api/skills/mine:
+                                                                                            // list
+                        .requestMatchers(HttpMethod.GET, "/api/skills/reported").hasRole("ADMIN")//
                         .requestMatchers(HttpMethod.GET, "/api/categories/**", "/api/skills/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/categories/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/categories/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
-                )
+                        .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 
     @Bean
-    public AuthenticationProvider authenticationProvider() {
+    public AuthenticationProvider authenticationProvider() {// provider que autentica el usuario
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
         provider.setUserDetailsService(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder());
@@ -65,12 +70,14 @@ public class SecurityConfig {
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
+    public PasswordEncoder passwordEncoder() {// password encoder BcryptPasswordEncoder es un algoritmo de hash de
+                                              // contraseñas
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {// authentication
+                                                                                                             // manager
         return config.getAuthenticationManager();
     }
 }
