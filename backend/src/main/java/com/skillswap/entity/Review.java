@@ -1,3 +1,5 @@
+//  crear la tabla de reviews en la base de datos 
+
 package com.skillswap.entity;
 
 import jakarta.persistence.*;
@@ -7,10 +9,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(
-    name = "reviews",
-    uniqueConstraints = @UniqueConstraint(name = "uq_review_per_session_author", columnNames = {"session_id", "author_id"})
-)
+@Table(name = "reviews", uniqueConstraints = @UniqueConstraint(name = "uq_review_per_session_author", columnNames = {
+        "session_id", "author_id" }))
 @Getter
 @Setter
 @NoArgsConstructor

@@ -1,3 +1,4 @@
+//Esta clase representa una habilidad que un usuario puede ofrecer o buscar
 package com.skillswap.entity;
 
 import jakarta.persistence.*;
@@ -15,12 +16,12 @@ import java.time.LocalDateTime;
 @Builder
 public class Skill {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id // identificador unico de la tabla
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // genera el id automaticamente
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) // esta clase es una entidad de persistencia
+    @JoinColumn(name = "user_id", nullable = false) // este campo es obligatorio
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

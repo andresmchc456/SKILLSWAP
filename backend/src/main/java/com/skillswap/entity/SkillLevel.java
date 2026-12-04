@@ -1,7 +1,8 @@
+//representa el nivel de la habilidad
 package com.skillswap.entity;
 
 public enum SkillLevel {
-    BEGINNER,
-    INTERMEDIATE,
-    ADVANCED
+    BEGINNER, // principiante
+    INTERMEDIATE, // intermedio
+    ADVANCED // avanzado
 }

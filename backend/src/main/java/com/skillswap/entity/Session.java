@@ -1,3 +1,5 @@
+// crear la tabla de sesiones en la base de datos
+
 package com.skillswap.entity;
 
 import jakarta.persistence.*;
@@ -15,27 +17,27 @@ import java.time.LocalDateTime;
 @Builder
 public class Session {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id // este es el id de la tabla
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // sirve para generar el id automaticamente
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "swap_request_id", nullable = false)
-    private SwapRequest swapRequest;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false) // esta clase es una entidad de persistencia
+    @JoinColumn(name = "swap_request_id", nullable = false) // este campo es obligatorio
+    private SwapRequest swapRequest;// esta clase es una entidad de persistencia
 
-    @Column(name = "scheduled_at", nullable = false)
-    private LocalDateTime scheduledAt;
+    @Column(name = "scheduled_at", nullable = false) // este campo es obligatorio
+    private LocalDateTime scheduledAt;// este campo es obligatorio
 
-    @Column(name = "duration_minutes", nullable = false)
+    @Column(name = "duration_minutes", nullable = false) // este campo es obligatorio
+    @Builder.Default // este campo tiene un valor por defecto
+    private Integer durationMinutes = 60;// este campo tiene un valor por defecto
+
+    @Enumerated(EnumType.STRING) // tipo de dato enumeration
+    @Column(nullable = false, length = 30) // este campo es obligatorio y tiene una longitud maxima de 30 caracteres
     @Builder.Default
-    private Integer durationMinutes = 60;
+    private SessionModality modality = SessionModality.VIRTUAL;// este campo tiene un valor por defecto
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 30)
-    @Builder.Default
-    private SessionModality modality = SessionModality.VIRTUAL;
-
-    @Column(name = "meeting_link", length = 500)
+    @Column(name = "meeting_link", length = 500) // este campo es opcional y tiene una longitud maxima de 500 caracteres
     private String meetingLink;
 
     @Column(columnDefinition = "TEXT")

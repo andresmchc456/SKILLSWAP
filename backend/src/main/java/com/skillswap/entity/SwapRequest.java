@@ -1,3 +1,4 @@
+//esta clase representa una solicitud de intercambio
 package com.skillswap.entity;
 
 import jakarta.persistence.*;

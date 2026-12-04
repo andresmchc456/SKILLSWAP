@@ -1,9 +1,10 @@
+//representa el estado de una solicitud de intercambio
 package com.skillswap.entity;
 
 public enum SwapStatus {
-    PENDING,
-    ACCEPTED,
-    REJECTED,
-    CANCELLED,
-    COMPLETED
+    PENDING, // pendiente
+    ACCEPTED, // aceptada
+    REJECTED, // rechazada
+    CANCELLED, // cancelada
+    COMPLETED// completada
 }

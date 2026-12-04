@@ -1,3 +1,4 @@
+//entidad que representa a un usuario
 package com.skillswap.entity;
 
 import jakarta.persistence.*;

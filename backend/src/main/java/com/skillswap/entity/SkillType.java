@@ -1,6 +1,7 @@
+//representa el tipo de habilidad (ofrecer o buscar)
 package com.skillswap.entity;
 
 public enum SkillType {
-    OFFER,
-    SEEK
+    OFFER, // ofrecer
+    SEEK// buscar
 }
